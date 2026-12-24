@@ -3,6 +3,9 @@ ML Zoomcamp 2026 — Capstone 1: Predicting CNC machine failure from sensor data
 
 End-to-end ML project: predicting imminent machine failures from milling-machinetelemetry (AI4I 2020 dataset). The final model (Random Forest) is served as aweb service (FastAPI) and packaged with Docker.
 
+**Live service:** https://capstone-pm-bogdan1102.onrender.com (free tier — first request after
+15 min of inactivity may take up to a minute to wake up)
+
 Problem
 Unexpected machine failures stop production and are expensive to repair.Goal: flag machines that are about to fail, from operational telemetry(temperatures, rotational speed, torque, tool wear), so maintenance can bescheduled before the breakdown. Because a missed failure is much costlierthan a false alarm, the model must prioritize recall on the failure classwhile keeping precision high enough that alerts are actionable.
 
