@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: capstone-pm-bogdan1102
+    runtime: docker
+    plan: free
+    healthCheckPath: /health

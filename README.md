@@ -77,15 +77,18 @@ Requires Python 3.14. `train.py` and the service need only `[packages]`; noteboo
 ### Local
 
 ```bash
-# environment
+# create the virtual environment and install the locked dependencies
 pip install pipenv
 pipenv install --dev
 
+# activate the environment
+pipenv shell
+
 # retrain (writes model.bin)
-pipenv run python train.py
+python train.py
 
 # serve locally
-pipenv run uvicorn predict:app --host 0.0.0.0 --port 9696
+uvicorn predict:app --host 0.0.0.0 --port 9696
 ```
 
 ### Docker
@@ -119,6 +122,27 @@ Response:
 
 Out-of-range values or an unknown `type` return HTTP 422.
 
+## Cloud deployment (Render)
+
+The service is deployed on [Render](https://render.com) as a Docker web service. `render.yaml` describes the service: it builds the image from the `Dockerfile` and uses `/health` as the health check. Render provides the `PORT` variable, which the container reads at startup.
+
+To deploy your own copy:
+
+1. Fork this repository and sign in to Render with GitHub.
+2. Choose **New > Blueprint** and select the repository.
+3. Review the service defined in `render.yaml` and apply the Blueprint.
+4. When the deploy finishes, test the public URL shown by Render.
+
+Test the live service:
+
+```bash
+curl https://capstone-pm-bogdan1102.onrender.com/health
+
+curl -X POST https://capstone-pm-bogdan1102.onrender.com/predict \
+  -H "Content-Type: application/json" \
+  -d '{"type": "L", "air_temperature": 299.0, "process_temperature": 309.0, "rotational_speed": 1350, "torque": 52.0, "tool_wear": 220}'
+```
+
 ## Repository structure
 
 ```text
@@ -129,6 +153,7 @@ Out-of-range values or an unknown `type` return HTTP 422.
 ├── smoke_test.py         # end-to-end test of the running service
 ├── model.bin             # trained pipeline + threshold (v1.0.0)
 ├── Dockerfile
+├── render.yaml           # Render deployment (Blueprint)
 ├── Pipfile / Pipfile.lock
 └── README.md
 ```
