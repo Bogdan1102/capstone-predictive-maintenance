@@ -13,7 +13,8 @@ import pickle
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from typing import Literal
 
 MODEL_FILE = "model.bin"
 
@@ -28,12 +29,12 @@ VERSION = bundle["model_version"]
 class MachineData(BaseModel):
     """One sensor reading — same fields and units as the training data."""
 
-    type: str                    # product variant: L / M / H
-    air_temperature: float       # K
-    process_temperature: float   # K
-    rotational_speed: int        # rpm
-    torque: float                # Nm
-    tool_wear: int               # min
+    type: Literal["L", "M", "H"]                       # product variant
+    air_temperature: float = Field(gt=250, lt=350)     # K    (data: 295.3–304.5)
+    process_temperature: float = Field(gt=250, lt=350) # K    (data: 305.7–313.8)
+    rotational_speed: int = Field(gt=0, le=5000)       # rpm  (data: 1168–2886)
+    torque: float = Field(ge=0, le=150)                # Nm   (data: 3.8–76.6)
+    tool_wear: int = Field(ge=0, le=500)               # min  (data: 0–253)
 
 
 app = FastAPI(title="Predictive Maintenance API", version=VERSION)
