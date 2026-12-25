@@ -1,10 +1,12 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "f17dcdf610a035a8cd61279768c9a682895c37bf96d446921fe0dd530e871704"
+            "sha256": "4e69bcd0e1526c2059fdd7671d9e7231366ff0f659775c4bdc571c1d2e178174"
         },
         "pipfile-spec": 6,
-        "requires": {},
+        "requires": {
+            "python_version": "3.14"
+        },
         "sources": [
             {
                 "name": "pypi",
