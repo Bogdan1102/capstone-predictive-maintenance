@@ -1,8 +1,8 @@
-"""Predictive Maintenance API — serves the failure-prediction model.
+"""Predictive Maintenance API - serves the failure-prediction model.
 
 Loads model.bin (trained by train.py) and exposes:
-  GET  /health   — liveness probe
-  POST /predict  — failure probability for one machine reading
+  GET  /health   - liveness probe
+  POST /predict  - failure probability for one machine reading
 
 Run locally:
     uvicorn predict:app --host 0.0.0.0 --port 9696
@@ -27,7 +27,7 @@ VERSION = bundle["model_version"]
 
 
 class MachineData(BaseModel):
-    """One sensor reading — same fields and units as the training data."""
+    """One sensor reading - same fields and units as the training data."""
 
     type: Literal["L", "M", "H"]                       # product variant
     air_temperature: float = Field(gt=250, lt=350)     # K    (data: 295.3–304.5)

@@ -1,10 +1,10 @@
 # capstone-predictive-maintenance
 
-ML Zoomcamp 2026 — Capstone 1: Predicting CNC machine failure from sensor data.
+ML Zoomcamp 2026 - Capstone 1: Predicting CNC machine failure from sensor data.
 
 End-to-end ML project: predicting imminent machine failures from milling-machine telemetry (AI4I 2020 dataset). The final model (Random Forest) is served as a web service (FastAPI) and packaged with Docker.
 
-**Live service:** https://capstone-pm-bogdan1102.onrender.com — `GET /health`, `POST /predict` (free tier: the first request after 15 min of inactivity may take up to a minute)
+**Live service:** https://capstone-pm-bogdan1102.onrender.com - `GET /health`, `POST /predict` (free tier: the first request after 15 min of inactivity may take up to a minute)
 
 ## Problem
 
@@ -18,20 +18,20 @@ Unexpected machine failures stop production and are expensive to repair.
 
 - 10,000 rows, 14 columns; each row is one machine's operating snapshot
 - Product types: L (60%), M (30%), H (10%)
-- Target: `machine_failure` — 339 positives (3.39%), heavily imbalanced
+- Target: `machine_failure` - 339 positives (3.39%), heavily imbalanced
 - The five failure-mode flags (TWF/HDF/PWF/OSF/RNF) describe what broke, which is unknown at prediction time, so they are excluded as leakage
 
 > S. Matzka, "Explainable Artificial Intelligence for Predictive Maintenance Applications", Third International Conference on Artificial Intelligence for Industries (AI4I 2020), 2020.
 
 ## Approach
 
-1. **EDA** — no missing values or duplicates; failures concentrate at the extremes of the torque × rpm operating envelope; the failure rate is highest for low-quality machines (L 3.9% / M 2.8% / H 2.1%).
-2. **Feature engineering** — dropped IDs and leakage columns; added:
+1. **EDA** - no missing values or duplicates; failures concentrate at the extremes of the torque × rpm operating envelope; the failure rate is highest for low-quality machines (L 3.9% / M 2.8% / H 2.1%).
+2. **Feature engineering** - dropped IDs and leakage columns; added:
    - `temp_diff` = process temperature − air temperature
    - `power_kw` = torque × rpm × 2π / 60 / 1000
    - `strain` = tool wear × torque
-3. **Split** — 60/20/20, stratified on the target (train 6,000 rows / 203 failures, validation 2,000 / 68, test 2,000 / 68).
-4. **Model comparison** — five models, evaluated on the validation set:
+3. **Split** - 60/20/20, stratified on the target (train 6,000 rows / 203 failures, validation 2,000 / 68, test 2,000 / 68).
+4. **Model comparison** - five models, evaluated on the validation set:
 
    | Model | ROC-AUC | PR-AUC |
    |---|---|---|
@@ -41,8 +41,8 @@ Unexpected machine failures stop production and are expensive to repair.
    | LightGBM | 0.968 | 0.840 |
    | XGBoost | **0.976** | 0.828 |
 
-5. **Tuning** — `RandomizedSearchCV` (40 iterations, 5-fold, `average_precision`) on XGBoost and Random Forest. Tuned XGBoost (validation PR-AUC 0.831) did not beat the baseline Random Forest (0.843), so by the pre-declared selection rule the Random Forest was tuned too. It reached the best validation PR-AUC (0.858) and was chosen.
-6. **Threshold** — of the values checked on validation, recall ≥ 0.85 is first met at 0.05, where precision drops to 0.37 (102 false alarms on 2,000 machines). The F1-maximizing threshold, **0.40**, was kept instead (validation recall 0.750, precision 0.927).
+5. **Tuning** - `RandomizedSearchCV` (40 iterations, 5-fold, `average_precision`) on XGBoost and Random Forest. Tuned XGBoost (validation PR-AUC 0.831) did not beat the baseline Random Forest (0.843), so by the pre-declared selection rule the Random Forest was tuned too. It reached the best validation PR-AUC (0.858) and was chosen.
+6. **Threshold** - of the values checked on validation, recall ≥ 0.85 is first met at 0.05, where precision drops to 0.37 (102 false alarms on 2,000 machines). The F1-maximizing threshold, **0.40**, was kept instead (validation recall 0.750, precision 0.927).
 
 ## Final model and results
 
@@ -64,7 +64,7 @@ Refit on train + validation and evaluated on the held-out test set at threshold 
 | **Actual FAIL** | 13 | 55 |
 
 - Only 2 false alarms out of 1,932 actual-OK cases, and 55 of 68 real failures caught.
-- Missed failures are mostly TWF (tool wear) events — 9 of 13 — whose failure time is randomly distributed (200–240 min of wear) in this dataset.
+- Missed failures are mostly TWF (tool wear) events - 9 of 13 - whose failure time is randomly distributed (200–240 min of wear) in this dataset.
 - With only 68 test failures, the 95% confidence interval for recall is roughly 0.70–0.89.
 - Engineered features carry ~37% of total importance (`power_kw` 0.18, `strain` 0.11, `temp_diff` 0.08), alongside rotational speed (0.23), torque (0.19) and tool wear (0.15).
 
